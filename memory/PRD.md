@@ -1,0 +1,49 @@
+# PRD — App de Turnos de Vigilancia ("Mi Puesto")
+
+## Problema original
+3 vigilantes (Canero/Exterior, Ampliación, Interior) que según hora y puesto deben saber
+en qué zona estar. Se quiere una app Android con un widget que cambie de color y muestre
+la hora de inicio y fin en cada zona. 3 móviles, cada uno configurable con su puesto.
+Sin login.
+
+## Decisiones del usuario
+- Empezar por app completa con "widget dentro de la app" (widget de escritorio Android después del build).
+- Selección de turno MANUAL con botones (no auto-detección).
+- Cada móvil elige su puesto una vez; cambiable en Ajustes.
+- Colores iguales a la tabla original.
+- Festivos: el usuario los marca en un calendario dentro de la app.
+
+## Arquitectura
+- **Solo frontend** (Expo Router). Sin backend, sin login. Estado local con AsyncStorage
+  vía `@/src/utils/storage`.
+- Datos del cuadrante en `/app/frontend/src/data/schedule.ts` (5 turnos, 3 puestos).
+- Lógica: `getShiftState` calcula la zona activa según la hora, el bloque contiguo de la
+  misma zona (hora inicio/fin) y la zona siguiente. Turnos de noche cruzan medianoche.
+
+## Pantallas
+- `index.tsx`: selector de puesto (primera vez), cabecera con reloj, selector de turnos,
+  widget grande a color con zona + horario, tarjeta "a continuación", cuadrante completo
+  del puesto con fila activa resaltada, banner de festivo.
+- `settings.tsx`: cambiar puesto, acceso a festivos, info sobre el widget de escritorio.
+- `holidays.tsx`: calendario mensual para marcar/desmarcar festivos.
+
+## Colores de zona
+GARITA rojo, AZUL azul, NARANJA naranja, AMARILLA amarillo, VALLADO gris,
+COMIDA/CENA negro, ONDA INTERIOR verde, sin ronda gris oscuro.
+
+## Implementado (2026-06)
+- [x] Selección de puesto persistente por móvil
+- [x] 5 turnos manuales con selector horizontal
+- [x] Widget grande con color + rango horario + tag (A/B) + zona siguiente
+- [x] Cuadrante completo por puesto con fila activa
+- [x] Calendario de festivos + banner
+
+## Backlog priorizado
+- P0: Widget REAL en pantalla de inicio de Android (requiere build nativo / config plugin).
+- P1: Auto-detección opcional del turno según día de la semana + festivos.
+- P1: Notificación/aviso unos minutos antes de cada cambio de zona.
+- P2: Compartir/exportar configuración entre los 3 móviles.
+
+## Próximas acciones
+1. Confirmar con el usuario que los datos del cuadrante son correctos.
+2. Tras validar, implementar el widget nativo de escritorio (Android App Widget).

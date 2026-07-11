@@ -34,7 +34,7 @@ export default function Settings() {
       <StatusBar style="light" />
       <View style={[styles.header, { paddingTop: insets.top + 10 }]}>
         <Pressable
-          testID="back-button"
+          testID="settings-back"
           onPress={() => router.back()}
           hitSlop={12}
           style={styles.back}

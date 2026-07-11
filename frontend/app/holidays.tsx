@@ -66,7 +66,7 @@ export default function Holidays() {
       <StatusBar style="light" />
       <View style={[styles.header, { paddingTop: insets.top + 10 }]}>
         <Pressable
-          testID="back-button"
+          testID="holidays-back"
           onPress={() => router.back()}
           hitSlop={12}
           style={styles.back}
