@@ -32,6 +32,7 @@ import {
   setMode as saveMode,
   setPost as savePost,
 } from "@/src/store/prefs";
+import { defaultConfig, getConfig, type AppConfig } from "@/src/store/config";
 
 function todayKey(d: Date) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(
@@ -48,20 +49,23 @@ export default function Index() {
   const [post, setPostState] = useState<Post | null>(null);
   const [mode, setModeState] = useState<string>("auto");
   const [holidays, setHolidaysState] = useState<string[]>([]);
+  const [config, setConfigState] = useState<AppConfig>(defaultConfig());
 
   useFocusEffect(
     useCallback(() => {
       let alive = true;
       (async () => {
-        const [p, m, h] = await Promise.all([
+        const [p, m, h, c] = await Promise.all([
           getPost(),
           getMode(),
           getHolidays(),
+          getConfig(),
         ]);
         if (!alive) return;
         setPostState(p);
         setModeState(m);
         setHolidaysState(h);
+        setConfigState(c);
         setReady(true);
       })();
       return () => {
@@ -103,7 +107,7 @@ export default function Index() {
               style={styles.pickerBtn}
               onPress={() => choosePost(p.id)}
             >
-              <Text style={styles.pickerBtnText}>{p.label}</Text>
+              <Text style={styles.pickerBtnText}>{config.postNames[p.id]}</Text>
               <Ionicons name="chevron-forward" size={22} color="#8A93A2" />
             </Pressable>
           ))}
@@ -116,17 +120,17 @@ export default function Index() {
     return <View style={styles.loading} />;
   }
 
-  const postMeta = POSTS.find((p) => p.id === post)!;
+  const postName = config.postNames[post];
   const detected = detectShift(now, holidays);
   const effShift: ShiftId | null =
     mode === "auto" ? detected.shift : (mode as ShiftId);
-  const state = effShift ? getShiftState(effShift, post, now) : null;
+  const state = effShift ? getShiftState(effShift, post, now, config.zones) : null;
   const rows = effShift ? getRows(effShift) : [];
   const activeIdx = effShift ? activeRowIndex(effShift, now) : -1;
   const col = post === "exterior" ? 1 : post === "ampliacion" ? 2 : 3;
   const isHoliday = holidays.includes(todayKey(now));
 
-  const bigStyle = state?.active ? state.active.style : styleForCell("");
+  const bigStyle = state?.active ? state.active.style : styleForCell("", config.zones);
 
   return (
     <View style={styles.root}>
@@ -142,7 +146,7 @@ export default function Index() {
             style={styles.postChip}
           >
             <Ionicons name="person" size={13} color="#B9C2D0" />
-            <Text style={styles.postChipText}>{postMeta.label}</Text>
+            <Text style={styles.postChipText}>{postName}</Text>
           </Pressable>
         </View>
         <View style={styles.hRight}>
@@ -230,6 +234,9 @@ export default function Index() {
               <View style={styles.bigZoneRow}>
                 <Text
                   testID="big-zone"
+                  adjustsFontSizeToFit
+                  numberOfLines={1}
+                  minimumFontScale={0.5}
                   style={[styles.bigZone, { color: bigStyle.fg }]}
                 >
                   {bigStyle.label}
@@ -298,7 +305,7 @@ export default function Index() {
         {/* Cuadrante completo del puesto */}
         {effShift && (
           <>
-            <Text style={styles.listTitle}>Cuadrante · {postMeta.short}</Text>
+            <Text style={styles.listTitle}>Cuadrante · {postName}</Text>
             <View style={styles.list}>
           {rows.map((r, i) => {
             const cell = r[col];
@@ -315,7 +322,7 @@ export default function Index() {
                 </Text>
                 <View style={[styles.rowSwatch, { backgroundColor: st.bg }]} />
                 <Text style={[styles.rowZone, active && styles.rowZoneActive]}>
-                  {cellDisplay(cell)}
+                  {cellDisplay(cell, config.zones)}
                 </Text>
                 {active && (
                   <Ionicons name="caret-back" size={16} color="#4C8DD6" />
@@ -404,8 +411,22 @@ const styles = StyleSheet.create({
     elevation: 8,
   },
   bigMini: { fontSize: 13, fontWeight: "700", letterSpacing: 1.5, opacity: 0.85 },
-  bigZoneRow: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 8 },
-  bigZone: { fontSize: 46, fontWeight: "900", letterSpacing: 1 },
+  bigZoneRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 12,
+    marginTop: 8,
+    alignSelf: "stretch",
+    paddingHorizontal: 8,
+  },
+  bigZone: {
+    fontSize: 46,
+    fontWeight: "900",
+    letterSpacing: 1,
+    flexShrink: 1,
+    textAlign: "center",
+  },
   tagBadge: {
     backgroundColor: "rgba(255,255,255,0.28)",
     width: 40,

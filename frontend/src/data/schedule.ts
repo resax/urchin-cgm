@@ -165,15 +165,33 @@ const DATA: Record<ShiftId, Row[]> = {
 
 export type ZoneStyle = { bg: string; fg: string; label: string };
 
-const ZONE_STYLES: Record<string, ZoneStyle> = {
+// Zonas por defecto. NARANJA y AMARILLA quedan unificadas como "Ronda exterior"
+// (la clave AMARILLA se normaliza a NARANJA en baseKey).
+export const DEFAULT_ZONES: Record<string, ZoneStyle> = {
   GARITA: { bg: "#EF5C4E", fg: "#FFFFFF", label: "GARITA" },
   AZUL: { bg: "#2F6FB5", fg: "#FFFFFF", label: "AZUL" },
-  NARANJA: { bg: "#E67E22", fg: "#FFFFFF", label: "NARANJA" },
-  AMARILLA: { bg: "#F1C40F", fg: "#1A1A1A", label: "AMARILLA" },
+  NARANJA: { bg: "#E67E22", fg: "#FFFFFF", label: "RONDA EXTERIOR" },
   VALLADO: { bg: "#7F8C8D", fg: "#FFFFFF", label: "VALLADO" },
   COMIDA: { bg: "#141414", fg: "#FFFFFF", label: "COMIDA" },
-  CENA: { bg: "#141414", fg: "#FFFFFF", label: "CENA" },
+  CENA: { bg: "#27AE60", fg: "#FFFFFF", label: "CENA" },
   ONDA: { bg: "#16A085", fg: "#FFFFFF", label: "ONDA INTERIOR" },
+};
+
+// Orden y nombres largos para la pantalla de personalización.
+export const ZONE_ORDER = [
+  "GARITA",
+  "AZUL",
+  "NARANJA",
+  "VALLADO",
+  "COMIDA",
+  "CENA",
+  "ONDA",
+] as const;
+
+export const DEFAULT_POST_NAMES: Record<Post, string> = {
+  exterior: "Canero / Exterior",
+  ampliacion: "Ampliación",
+  interior: "Interior",
 };
 
 const REST_STYLE: ZoneStyle = {
@@ -182,12 +200,14 @@ const REST_STYLE: ZoneStyle = {
   label: "SIN RONDA",
 };
 
-// Devuelve la clave base de una celda ("AZUL (B)" -> "AZUL", "" -> null)
+// Devuelve la clave base de una celda ("AZUL (B)" -> "AZUL", "" -> null).
+// AMARILLA se unifica con NARANJA (Ronda exterior).
 function baseKey(cell: string): string | null {
   const c = cell.trim();
   if (!c) return null;
   if (c.startsWith("ONDA")) return "ONDA";
-  return c.replace(/\s*\(.*\)\s*/, "").trim().toUpperCase();
+  const k = c.replace(/\s*\(.*\)\s*/, "").trim().toUpperCase();
+  return k === "AMARILLA" ? "NARANJA" : k;
 }
 
 // Etiqueta A / B si la hay
@@ -225,10 +245,13 @@ export type ShiftState = {
   next: { style: ZoneStyle; tag: string | null; at: string } | null;
 };
 
-export function styleForCell(cell: string): ZoneStyle {
+export function styleForCell(
+  cell: string,
+  zones: Record<string, ZoneStyle> = DEFAULT_ZONES,
+): ZoneStyle {
   const key = baseKey(cell);
   if (!key) return REST_STYLE;
-  return ZONE_STYLES[key] ?? REST_STYLE;
+  return zones[key] ?? DEFAULT_ZONES[key] ?? REST_STYLE;
 }
 
 export function getRows(shift: ShiftId): Row[] {
@@ -259,6 +282,7 @@ export function getShiftState(
   shift: ShiftId,
   post: Post,
   now: Date,
+  zones: Record<string, ZoneStyle> = DEFAULT_ZONES,
 ): ShiftState {
   const meta = SHIFTS.find((s) => s.id === shift)!;
   const rows = DATA[shift];
@@ -282,7 +306,7 @@ export function getShiftState(
   const to = last < rows.length - 1 ? rows[last + 1][0] : endTime;
 
   const active: Assignment = {
-    style: styleForCell(rows[idx][col]),
+    style: styleForCell(rows[idx][col], zones),
     tag: tagOf(rows[idx][col]),
     from,
     to,
@@ -291,7 +315,7 @@ export function getShiftState(
   let next: ShiftState["next"] = null;
   if (last < rows.length - 1) {
     next = {
-      style: styleForCell(rows[last + 1][col]),
+      style: styleForCell(rows[last + 1][col], zones),
       tag: tagOf(rows[last + 1][col]),
       at: rows[last + 1][0],
     };
@@ -300,8 +324,11 @@ export function getShiftState(
   return { inShift: true, active, next };
 }
 
-export function cellDisplay(cell: string): string {
-  const st = styleForCell(cell);
+export function cellDisplay(
+  cell: string,
+  zones: Record<string, ZoneStyle> = DEFAULT_ZONES,
+): string {
+  const st = styleForCell(cell, zones);
   const tag = tagOf(cell);
   if (baseKey(cell) === null) return "—";
   return tag ? `${st.label} (${tag})` : st.label;

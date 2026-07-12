@@ -1,0 +1,29 @@
+{
+  "summary": "Frontend-only Expo/React Native app tested at 375x667. All 7 requested items PASS: (1) Zone unification verified - 'AMARILLA' text absent from cuadrante/widget on noche_dom; all previously yellow/orange cells now render as 'RONDA EXTERIOR' with orange rgb(230,126,34)=#E67E22. (2) CENA renders green rgb(39,174,96)=#27AE60 both in swatch and 'A LAS' next-zone dot. (3) Navigation open-settings -> open-customize -> /customize works; customize-back returns to Ajustes. (4) Post rename via post-name-exterior ('Canero Custom') reflected in chip on main and radio label in Ajustes; persists after page reload (AsyncStorage). (5) Zone rename+color: zone-name-GARITA='MI GARITA' + zone-color-GARITA-#F1C40F applied to cuadrante and widget; persists after reload. (6) reset-config restores 'Canero / Exterior', 'GARITA', RONDA EXTERIOR orange and CENA green. (7) shift-auto chip and open-holidays remain functional; big-widget/big-zone/big-time render correctly (GARITA 23:00-00:00 active for interior on Sunday night).",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "index", "issues": ["Console warning: 'shadow*' style props deprecated (styles.big). Cosmetic; already reported iteration_1."]}
+    ],
+    "react_native_issues": []
+  },
+  "test_report_links": ["/app/test_reports/iteration_2.json", "/app/test_reports/iteration_1.json"],
+  "action_items": [
+    "(Optional) Replace shadowColor/shadowOpacity/shadowRadius/shadowOffset with boxShadow in styles.big to silence the deprecation warning."
+  ],
+  "critical_code_review_comments": [
+    "schedule.ts::baseKey correctly normalizes AMARILLA -> NARANJA so styleForCell/cellDisplay both render 'RONDA EXTERIOR' with orange bg regardless of tag suffix (A/B).",
+    "config.ts::mergeZones iterates ZONE_ORDER and shallow-merges stored overrides on top of defaults - safe when the schema evolves.",
+    "customize.tsx::readableText derives fg color from luminance - correctly applied when picking light colors like #F1C40F (yellow) so the preview text stays readable.",
+    "resetConfig removes K_CONFIG from storage and returns defaults - verified via UI: chip name and cuadrante labels revert."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "None. AsyncStorage cleared via localStorage.clear() + indexedDB.deleteDatabase('AsyncStorage') at start to force post picker.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Server time during this run was Sunday 23:58 UTC, so detectShift() returned noche_dom, active row for interior post was GARITA 23:00-00:00, next zone CENA at 00:00. If retesting during other hours the active zone will differ; still verify: no 'AMARILLA' text anywhere, RONDA EXTERIOR is orange (#E67E22), CENA is green (#27AE60), customize navigation and persistence work. All required testIDs (pick-post-*, open-settings, open-customize, customize-back, post-name-*, zone-name-*, zone-color-*-<hex>, reset-config, settings-back, big-widget, big-zone, big-time, shift-auto, open-holidays, settings-post-*) are present and correctly wired.",
+  "rca_of_issue": "N/A"
+}

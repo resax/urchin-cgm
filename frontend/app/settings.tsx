@@ -8,16 +8,19 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { POSTS, type Post } from "@/src/data/schedule";
 import { getPost, setPost as savePost } from "@/src/store/prefs";
+import { defaultConfig, getConfig, type AppConfig } from "@/src/store/config";
 
 export default function Settings() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const [post, setPostState] = useState<Post | null>(null);
+  const [config, setConfig] = useState<AppConfig>(defaultConfig());
 
   useFocusEffect(
     useCallback(() => {
       let alive = true;
       getPost().then((p) => alive && setPostState(p));
+      getConfig().then((c) => alive && setConfig(c));
       return () => {
         alive = false;
       };
@@ -59,7 +62,7 @@ export default function Settings() {
                 onPress={() => choose(p.id)}
                 style={[styles.row, i > 0 && styles.rowBorder]}
               >
-                <Text style={styles.rowText}>{p.label}</Text>
+                <Text style={styles.rowText}>{config.postNames[p.id]}</Text>
                 <Ionicons
                   name={sel ? "radio-button-on" : "radio-button-off"}
                   size={22}
@@ -80,6 +83,21 @@ export default function Settings() {
             <View style={styles.rowLeft}>
               <Ionicons name="calendar" size={20} color="#F1C40F" />
               <Text style={styles.rowText}>Marcar días festivos</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={20} color="#5A6472" />
+          </Pressable>
+        </View>
+
+        <Text style={styles.section}>PERSONALIZACIÓN</Text>
+        <View style={styles.card}>
+          <Pressable
+            testID="open-customize"
+            onPress={() => router.push("/customize")}
+            style={styles.row}
+          >
+            <View style={styles.rowLeft}>
+              <Ionicons name="color-palette" size={20} color="#16A085" />
+              <Text style={styles.rowText}>Nombres y colores de zonas</Text>
             </View>
             <Ionicons name="chevron-forward" size={20} color="#5A6472" />
           </Pressable>
