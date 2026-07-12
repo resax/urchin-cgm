@@ -38,6 +38,13 @@ COMIDA/CENA negro, ONDA INTERIOR verde, sin ronda gris oscuro.
 - [x] Cuadrante completo por puesto con fila activa
 - [x] Calendario de festivos + banner
 
+## Implementado (2026-07)
+- [x] Detección AUTOMÁTICA del turno según fecha/hora/festivos (chip "Automático" por
+      defecto). Regla de noche: la noche pertenece al día en que empieza (19:00→07:00).
+      Fri→noche_vie, Sat/festivo→noche_sab, Sun→noche_dom, L-J→noche_lj, día finde/festivo→dia_finde.
+      Entre semana de día = "Sin turno". El usuario solo elige su puesto; los turnos manuales
+      siguen disponibles como override.
+
 ## Backlog priorizado
 - P0: Widget REAL en pantalla de inicio de Android (requiere build nativo / config plugin).
 - P1: Auto-detección opcional del turno según día de la semana + festivos.

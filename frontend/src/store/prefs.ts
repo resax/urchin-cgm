@@ -1,5 +1,5 @@
 import { storage } from "@/src/utils/storage";
-import type { Post, ShiftId } from "@/src/data/schedule";
+import type { Post } from "@/src/data/schedule";
 
 const K_POST = "pref_post";
 const K_SHIFT = "pref_shift";
@@ -12,12 +12,13 @@ export async function setPost(p: Post): Promise<void> {
   await storage.setItem(K_POST, p);
 }
 
-export async function getShift(): Promise<ShiftId | null> {
-  const v = await storage.getItem<string>(K_SHIFT, "");
-  return (v as ShiftId) || null;
+// Modo de turno: "auto" (detección automática) o un ShiftId concreto (manual).
+export async function getMode(): Promise<string> {
+  const v = await storage.getItem<string>(K_SHIFT, "auto");
+  return v || "auto";
 }
-export async function setShift(s: ShiftId): Promise<void> {
-  await storage.setItem(K_SHIFT, s);
+export async function setMode(m: string): Promise<void> {
+  await storage.setItem(K_SHIFT, m);
 }
 
 export async function getHolidays(): Promise<string[]> {

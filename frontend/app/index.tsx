@@ -14,6 +14,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import {
   cellDisplay,
+  detectShift,
   getRows,
   getShiftState,
   POSTS,
@@ -26,10 +27,10 @@ import {
 import { useNow } from "@/src/hooks/use-now";
 import {
   getHolidays,
+  getMode,
   getPost,
-  getShift,
+  setMode as saveMode,
   setPost as savePost,
-  setShift as saveShift,
 } from "@/src/store/prefs";
 
 function todayKey(d: Date) {
@@ -45,21 +46,21 @@ export default function Index() {
 
   const [ready, setReady] = useState(false);
   const [post, setPostState] = useState<Post | null>(null);
-  const [shift, setShiftState] = useState<ShiftId>("noche_lj");
+  const [mode, setModeState] = useState<string>("auto");
   const [holidays, setHolidaysState] = useState<string[]>([]);
 
   useFocusEffect(
     useCallback(() => {
       let alive = true;
       (async () => {
-        const [p, s, h] = await Promise.all([
+        const [p, m, h] = await Promise.all([
           getPost(),
-          getShift(),
+          getMode(),
           getHolidays(),
         ]);
         if (!alive) return;
         setPostState(p);
-        if (s) setShiftState(s);
+        setModeState(m);
         setHolidaysState(h);
         setReady(true);
       })();
@@ -74,9 +75,9 @@ export default function Index() {
     await savePost(p);
   };
 
-  const chooseShift = async (s: ShiftId) => {
-    setShiftState(s);
-    await saveShift(s);
+  const chooseMode = async (m: string) => {
+    setModeState(m);
+    await saveMode(m);
   };
 
   const clock = `${String(now.getHours()).padStart(2, "0")}:${String(
@@ -116,13 +117,16 @@ export default function Index() {
   }
 
   const postMeta = POSTS.find((p) => p.id === post)!;
-  const state = getShiftState(shift, post, now);
-  const rows = getRows(shift);
-  const activeIdx = activeRowIndex(shift, now);
+  const detected = detectShift(now, holidays);
+  const effShift: ShiftId | null =
+    mode === "auto" ? detected.shift : (mode as ShiftId);
+  const state = effShift ? getShiftState(effShift, post, now) : null;
+  const rows = effShift ? getRows(effShift) : [];
+  const activeIdx = effShift ? activeRowIndex(effShift, now) : -1;
   const col = post === "exterior" ? 1 : post === "ampliacion" ? 2 : 3;
   const isHoliday = holidays.includes(todayKey(now));
 
-  const bigStyle = state.active ? state.active.style : styleForCell("");
+  const bigStyle = state?.active ? state.active.style : styleForCell("");
 
   return (
     <View style={styles.root}>
@@ -156,20 +160,39 @@ export default function Index() {
         </View>
       </View>
 
-      {/* Selector de turno */}
+      {/* Selector de turno: Auto (por defecto) + manual */}
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
         style={styles.chipRow}
         contentContainerStyle={styles.chipRowContent}
       >
+        <Pressable
+          testID="shift-auto"
+          onPress={() => chooseMode("auto")}
+          style={[styles.chip, styles.chipAuto, mode === "auto" && styles.chipSel]}
+        >
+          <Ionicons
+            name="sparkles"
+            size={15}
+            color={mode === "auto" ? "#12151B" : "#4C8DD6"}
+          />
+          <View>
+            <Text style={[styles.chipLabel, mode === "auto" && styles.chipLabelSel]}>
+              Automático
+            </Text>
+            <Text style={[styles.chipSub, mode === "auto" && styles.chipSubSel]}>
+              {detected.label}
+            </Text>
+          </View>
+        </Pressable>
         {SHIFTS.map((s) => {
-          const sel = s.id === shift;
+          const sel = s.id === mode;
           return (
             <Pressable
               key={s.id}
               testID={`shift-${s.id}`}
-              onPress={() => chooseShift(s.id)}
+              onPress={() => chooseMode(s.id)}
               style={[styles.chip, sel && styles.chipSel]}
             >
               <Text style={[styles.chipLabel, sel && styles.chipLabelSel]}>
@@ -199,7 +222,7 @@ export default function Index() {
           testID="big-widget"
           style={[styles.big, { backgroundColor: bigStyle.bg }]}
         >
-          {state.inShift && state.active ? (
+          {state?.inShift && state.active ? (
             <>
               <Text style={[styles.bigMini, { color: bigStyle.fg }]}>
                 AHORA ESTÁS EN
@@ -229,19 +252,28 @@ export default function Index() {
             </>
           ) : (
             <>
-              <Ionicons name="moon-outline" size={40} color={bigStyle.fg} />
-              <Text style={[styles.bigZone, { color: bigStyle.fg, marginTop: 8 }]}>
-                Turno no activo
+              <Ionicons
+                name={detected.isNight ? "moon-outline" : "sunny-outline"}
+                size={40}
+                color={bigStyle.fg}
+              />
+              <Text
+                style={[
+                  styles.bigZone,
+                  { color: bigStyle.fg, marginTop: 8, fontSize: 30 },
+                ]}
+              >
+                {effShift ? "Turno no activo" : "Sin turno ahora"}
               </Text>
               <Text style={[styles.bigMini, { color: bigStyle.fg, marginTop: 6 }]}>
-                Selecciona el turno de hoy arriba
+                {mode === "auto" ? detected.label : "Selecciona el turno arriba"}
               </Text>
             </>
           )}
         </View>
 
         {/* A continuación */}
-        {state.inShift && (
+        {state?.inShift && (
           <View style={styles.next}>
             {state.next ? (
               <>
@@ -264,10 +296,10 @@ export default function Index() {
         )}
 
         {/* Cuadrante completo del puesto */}
-        <Text style={styles.listTitle}>
-          Cuadrante · {postMeta.short}
-        </Text>
-        <View style={styles.list}>
+        {effShift && (
+          <>
+            <Text style={styles.listTitle}>Cuadrante · {postMeta.short}</Text>
+            <View style={styles.list}>
           {rows.map((r, i) => {
             const cell = r[col];
             const st = styleForCell(cell);
@@ -291,7 +323,9 @@ export default function Index() {
               </View>
             );
           })}
-        </View>
+            </View>
+          </>
+        )}
       </ScrollView>
     </View>
   );
@@ -339,6 +373,7 @@ const styles = StyleSheet.create({
     borderColor: "#2A303B",
   },
   chipSel: { backgroundColor: "#EAF1FA", borderColor: "#EAF1FA" },
+  chipAuto: { flexDirection: "row", alignItems: "center", gap: 8 },
   chipLabel: { color: "#E4E9F0", fontSize: 15, fontWeight: "700" },
   chipLabelSel: { color: "#12151B" },
   chipSub: { color: "#8A93A2", fontSize: 11, fontWeight: "600", marginTop: 1 },

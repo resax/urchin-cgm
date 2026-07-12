@@ -306,3 +306,58 @@ export function cellDisplay(cell: string): string {
   if (baseKey(cell) === null) return "—";
   return tag ? `${st.label} (${tag})` : st.label;
 }
+
+
+// Clave YYYY-MM-DD de una fecha (para comparar con festivos guardados)
+export function dateKey(d: Date): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(
+    d.getDate(),
+  ).padStart(2, "0")}`;
+}
+
+export type Detection = {
+  shift: ShiftId | null; // null = no hay turno (día entre semana)
+  isNight: boolean;
+  label: string; // texto descriptivo del turno detectado
+};
+
+// Detecta automáticamente el turno según fecha, hora y festivos marcados.
+// Regla de noche: la noche pertenece al día en que EMPIEZA (19:00 -> 07:00).
+export function detectShift(now: Date, holidays: string[]): Detection {
+  const h = now.getHours();
+  const isFest = (d: Date) => holidays.includes(dateKey(d));
+
+  // NOCHE: 19:00 - 06:59
+  if (h >= 19 || h < 7) {
+    const start = new Date(now);
+    if (h < 7) start.setDate(start.getDate() - 1); // pertenece a la noche de ayer
+    const wd = start.getDay(); // 0=Dom ... 6=Sáb
+    const fest = isFest(start);
+
+    let shift: ShiftId;
+    if (fest) shift = "noche_sab";
+    else if (wd === 5) shift = "noche_vie";
+    else if (wd === 6) shift = "noche_sab";
+    else if (wd === 0) shift = "noche_dom";
+    else shift = "noche_lj";
+
+    const sub = SHIFTS.find((s) => s.id === shift)!.sub;
+    return { shift, isNight: true, label: `Noche · ${fest ? "Festivo" : sub}` };
+  }
+
+  // DÍA: 07:00 - 18:59
+  const wd = now.getDay();
+  const fest = isFest(now);
+  if (fest || wd === 0 || wd === 6) {
+    return {
+      shift: "dia_finde",
+      isNight: false,
+      label: `Día · ${fest ? "Festivo" : "Finde"}`,
+    };
+  }
+  return {
+    shift: null,
+    isNight: false,
+    label: "Entre semana · sin turno de día",
+  };
+}
