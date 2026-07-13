@@ -114,6 +114,21 @@ export default function Settings() {
           </Pressable>
         </View>
 
+        <Text style={styles.section}>COPIA / TRASPASO</Text>
+        <View style={styles.card}>
+          <Pressable
+            testID="open-transfer"
+            onPress={() => router.push("/transfer")}
+            style={styles.row}
+          >
+            <View style={styles.rowLeft}>
+              <Ionicons name="swap-horizontal" size={20} color="#4C8DD6" />
+              <Text style={styles.rowText}>Copiar ajustes a otro móvil</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={20} color="#5A6472" />
+          </Pressable>
+        </View>
+
         <Text style={styles.section}>WIDGET EN PANTALLA DE INICIO</Text>
         <View style={styles.infoCard}>
           <Ionicons name="information-circle" size={22} color="#4C8DD6" />

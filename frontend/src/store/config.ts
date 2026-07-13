@@ -11,14 +11,34 @@ const K_CONFIG = "custom_config";
 
 // Sube esta versión cuando cambie un nombre/color por defecto que deba
 // propagarse a móviles que ya tenían configuración guardada.
-const CONFIG_VERSION = 2;
+const CONFIG_VERSION = 3;
 
-// Renombrados por defecto que deben migrarse (nombre viejo -> nombre nuevo).
-const LABEL_MIGRATIONS: Record<string, { from: string; to: string }> = {
-  AZUL: { from: "AZUL", to: "Culatón" },
-  NARANJA: { from: "NARANJA", to: "RONDA EXTERIOR" },
-  ONDA: { from: "ONDA INTERIOR", to: "ONDA INTERIOR" },
-};
+// Migra una config guardada antigua a los valores por defecto actuales,
+// respetando los cambios propios del usuario.
+function migrateZones(
+  zones: Record<string, ZoneStyle>,
+): Record<string, ZoneStyle> {
+  const z = { ...zones };
+  const bg = (k: string) => (z[k]?.bg ?? "").toLowerCase();
+
+  // AZUL -> CULATON (nombres viejos "AZUL" o "Culatón")
+  if (z.AZUL && ["azul", "culatón", "culaton"].includes(z.AZUL.label.toLowerCase())) {
+    z.AZUL = { ...z.AZUL, label: "CULATON" };
+  }
+  // NARANJA -> RONDA EXTERIOR
+  if (z.NARANJA && z.NARANJA.label.toUpperCase() === "NARANJA") {
+    z.NARANJA = { ...z.NARANJA, label: "RONDA EXTERIOR" };
+  }
+  // COMIDA -> rosa (si tenía el negro por defecto)
+  if (z.COMIDA && ["#141414", "#000000"].includes(bg("COMIDA"))) {
+    z.COMIDA = { ...z.COMIDA, bg: "#EC407A", fg: "#FFFFFF" };
+  }
+  // CENA -> rosa (si tenía negro o verde por defecto)
+  if (z.CENA && ["#141414", "#27ae60", "#000000"].includes(bg("CENA"))) {
+    z.CENA = { ...z.CENA, bg: "#EC407A", fg: "#FFFFFF" };
+  }
+  return z;
+}
 
 export type AppConfig = {
   version?: number;
@@ -59,16 +79,13 @@ export async function getConfig(): Promise<AppConfig> {
     zones: mergeZones(base.zones, stored.zones ?? {}),
   };
 
-  // Migración: actualizar nombres viejos que aún tenga guardados el móvil.
+  // Migración: actualizar nombres/colores viejos que aún tenga el móvil.
   if ((merged.version ?? 1) < CONFIG_VERSION) {
-    const zones = { ...merged.zones };
-    for (const key of Object.keys(LABEL_MIGRATIONS)) {
-      const m = LABEL_MIGRATIONS[key];
-      if (zones[key] && zones[key].label === m.from) {
-        zones[key] = { ...zones[key], label: m.to };
-      }
-    }
-    merged = { ...merged, zones, version: CONFIG_VERSION };
+    merged = {
+      ...merged,
+      zones: migrateZones(merged.zones),
+      version: CONFIG_VERSION,
+    };
     await saveConfig(merged);
   }
 

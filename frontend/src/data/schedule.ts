@@ -170,11 +170,11 @@ export type ZoneStyle = { bg: string; fg: string; label: string };
 // (la clave AMARILLA se normaliza a NARANJA en baseKey).
 export const DEFAULT_ZONES: Record<string, ZoneStyle> = {
   GARITA: { bg: "#EF5C4E", fg: "#FFFFFF", label: "GARITA" },
-  AZUL: { bg: "#2F6FB5", fg: "#FFFFFF", label: "Culatón" },
+  AZUL: { bg: "#2F6FB5", fg: "#FFFFFF", label: "CULATON" },
   NARANJA: { bg: "#E67E22", fg: "#FFFFFF", label: "RONDA EXTERIOR" },
   VALLADO: { bg: "#7F8C8D", fg: "#FFFFFF", label: "VALLADO" },
-  COMIDA: { bg: "#141414", fg: "#FFFFFF", label: "COMIDA" },
-  CENA: { bg: "#27AE60", fg: "#FFFFFF", label: "CENA" },
+  COMIDA: { bg: "#EC407A", fg: "#FFFFFF", label: "COMIDA" },
+  CENA: { bg: "#EC407A", fg: "#FFFFFF", label: "CENA" },
   ONDA: { bg: "#16A085", fg: "#FFFFFF", label: "ONDA INTERIOR" },
 };
 
