@@ -62,7 +62,10 @@ COMIDA/CENA negro, ONDA INTERIOR verde, sin ronda gris oscuro.
       horarios y festivos; botones Copiar/Compartir e importar pegando el código.
 
 ## Backlog priorizado
-- P0: Widget REAL en pantalla de inicio de Android (requiere build nativo / config plugin).
+- P0 (implementado, requiere build): Widget de pantalla de inicio de Android con
+  react-native-android-widget. entry index.js registra el task handler (solo Android),
+  plugin en app.json (widget "MiPuesto"), src/widget/*. NO testeable en web/Expo Go.
+  Disclaimer autor añadido en Ajustes.
 - P1: Auto-detección opcional del turno según día de la semana + festivos.
 - P1: Notificación/aviso unos minutos antes de cada cambio de zona.
 - P2: Compartir/exportar configuración entre los 3 móviles.
