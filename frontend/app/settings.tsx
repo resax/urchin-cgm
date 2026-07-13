@@ -101,6 +101,17 @@ export default function Settings() {
             </View>
             <Ionicons name="chevron-forward" size={20} color="#5A6472" />
           </Pressable>
+          <Pressable
+            testID="open-editor"
+            onPress={() => router.push("/editor")}
+            style={[styles.row, styles.rowBorder]}
+          >
+            <View style={styles.rowLeft}>
+              <Ionicons name="create" size={20} color="#E67E22" />
+              <Text style={styles.rowText}>Editar horarios del cuadrante</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={20} color="#5A6472" />
+          </Pressable>
         </View>
 
         <Text style={styles.section}>WIDGET EN PANTALLA DE INICIO</Text>

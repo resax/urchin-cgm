@@ -28,7 +28,8 @@ export const SHIFTS: {
   { id: "noche_vie", label: "Noche", sub: "Viernes", night: true },
 ];
 
-type Row = [string, string, string, string];
+export type Row = [string, string, string, string];
+export type ScheduleMap = Record<ShiftId, Row[]>;
 
 const DATA: Record<ShiftId, Row[]> = {
   dia_finde: [
@@ -253,14 +254,26 @@ export function styleForCell(
   return zones[key] ?? DEFAULT_ZONES[key] ?? REST_STYLE;
 }
 
+// Cuadrante activo (mutable): arranca con los datos por defecto y se sustituye
+// por el guardado del usuario al cargar la app (ver src/store/schedule-store.ts).
+let SCHEDULE: ScheduleMap = getDefaultSchedule();
+
+export function getDefaultSchedule(): ScheduleMap {
+  return JSON.parse(JSON.stringify(DATA)) as ScheduleMap;
+}
+
+export function setSchedule(map: ScheduleMap): void {
+  SCHEDULE = map;
+}
+
 export function getRows(shift: ShiftId): Row[] {
-  return DATA[shift];
+  return SCHEDULE[shift];
 }
 
 // Índice de la fila activa según la hora actual (o -1 si el turno no está activo)
 export function activeRowIndex(shift: ShiftId, now: Date): number {
   const meta = SHIFTS.find((s) => s.id === shift)!;
-  const rows = DATA[shift];
+  const rows = SCHEDULE[shift];
   const start = meta.night ? 1140 : 420; // 19:00 o 07:00
   const end = meta.night ? 1860 : 1140; // 07:00 (día sig.) o 19:00
 
@@ -284,7 +297,7 @@ export function getShiftState(
   zones: Record<string, ZoneStyle> = DEFAULT_ZONES,
 ): ShiftState {
   const meta = SHIFTS.find((s) => s.id === shift)!;
-  const rows = DATA[shift];
+  const rows = SCHEDULE[shift];
   const col = colFor(post);
   const endTime = meta.night ? "07:00" : "19:00";
   const idx = activeRowIndex(shift, now);

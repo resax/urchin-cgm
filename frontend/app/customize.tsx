@@ -190,8 +190,8 @@ export default function Customize() {
           <View style={styles.infoCard}>
             <Ionicons name="information-circle" size={20} color="#4C8DD6" />
             <Text style={styles.infoText}>
-              Los cambios se guardan automáticamente. Editar los horarios del
-              cuadrante llegará en una próxima versión.
+              Los cambios se guardan automáticamente. Para cambiar las zonas de
+              cada tramo horario, usa "Editar horarios del cuadrante" en Ajustes.
             </Text>
           </View>
         </ScrollView>

@@ -1,0 +1,29 @@
+{
+  "summary": "Frontend-only Expo/React Native app tested at 375x667 on the preview URL. All 8 requested items PASS: (1) Main screen NO longer contains shift-* buttons (querying [data-testid^='shift-'] returns []). Instead, [data-testid='detected-bar'] renders correctly with text 'Noche · Domingo' (current server time ~00:15 UTC, Monday early morning -> detectShift returns noche_dom per rule 'night belongs to day it starts'). big-widget shows CENA 00:00-00:30 for interior post; correct per DATA[noche_dom] row 10 col 3. (2) First-launch selector shows pick-post-exterior/ampliacion/interior; after tapping pick-post-interior the app navigates to main; a full page reload does NOT re-show the picker (post persisted via AsyncStorage). (3) open-settings -> open-editor navigates to /editor; edit-shift-* + edit-post-* switch the visible schedule (noche_dom+interior initial time-0='19:00', cell-0='RONDA EXTERIOR' matches DATA). (4) Zone modal 'Elige la zona' opens on edit-cell-i and contains ALL 8 options: zone-opt-none, zone-opt-GARITA, zone-opt-AZUL, zone-opt-NARANJA (labeled 'RONDA EXTERIOR'), zone-opt-VALLADO, zone-opt-COMIDA, zone-opt-CENA, zone-opt-ONDA. Selecting VALLADO on row 10 updates the row button to VALLADO with grey bg. (5) Time modal: edit-time-0 opens time-input; entering '06:15' + time-save updates the row time to 06:15. (6) add-row appends a new row (24 -> 25 rows); edit-delete-i removes it (25 -> 24). reset-shift restores row 10 back to CENA on noche_dom+interior. (7) PROPAGATION VERIFIED: After changing row 10 (00:00) to VALLADO for noche_dom+interior in the editor, navigating back to main displays big-zone='VALLADO' with grey bg (matches active row for current time). (8) Persistence VERIFIED: after full page reload, big-zone still shows 'VALLADO' (custom_schedule in AsyncStorage). After reset-shift, main again returns to CENA on next visit. Settings still shows settings-post-*, open-holidays, open-customize, open-editor.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "index", "issues": ["(carried from iteration_2) Console note: boxShadow already in use for styles.big; no new warnings observed."]}
+    ],
+    "react_native_issues": []
+  },
+  "test_report_links": ["/app/test_reports/iteration_3.json", "/app/test_reports/iteration_2.json", "/app/test_reports/iteration_1.json"],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "editor.tsx correctly persists on every mutation via saveSchedule (which calls setSchedule + storage.setItem). Since data/schedule.ts SCHEDULE is a module-level mutable, main screen reads live values via getRows/activeRowIndex without needing a re-fetch (though useFocusEffect also calls loadSchedule() again, ensuring reliability across process restarts).",
+    "schedule-store.ts::loadSchedule merges stored ScheduleMap on top of defaults - safe if new shifts are added later.",
+    "editor.tsx uses row index as React key: `<View key={i}>`. This is acceptable here but may cause stale TextInput focus if rows are reordered; not a functional bug in current UX (only add-at-end and delete are supported).",
+    "editor.tsx openTime reads rows[rowIdx][0] which is safe because rows are always guaranteed to have >=4 columns via emptyRow(). Validation regex /^\\d{1,2}:\\d{2}$/ then pads to '06:15'; empty save silently discards. Consider surfacing an error toast when the format is invalid (minor UX suggestion).",
+    "index.tsx correctly falls back to REST_STYLE via styleForCell('') when active zone is empty, and the widget continues to render 'Turno no activo' for out-of-shift hours.",
+    "Playwright TEST-HARNESS quirk (NOT an app bug): clicking the horizontal-ScrollView shift chips via page.click(force=True) does not always fire RN Web Pressable onPress; using dispatch_event('click') works. Real device taps trigger onPress correctly (verified via the post pills and edit-cell/edit-time flows which sit outside the horizontal ScrollView)."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "None. Post picker triggered via a fresh browser session (AsyncStorage empty).",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Server time during this run was Monday 00:15 UTC, so detectShift() returned noche_dom and active row for interior was row 10 (00:00, CENA). If you retest at another hour, adapt: identify the active row via [data-testid='row-active'] on main and choose that same index in the editor to verify propagation. To bypass the Playwright<->RN-Web horizontal-ScrollView Pressable quirk, use `await page.locator('[data-testid=\"edit-shift-XXX\"]').dispatch_event('click')` (or scrollIntoView + real mouse.click). All requested testIDs are present and wired: pick-post-*, detected-bar, big-widget/big-zone/big-time, open-settings, open-editor, edit-shift-*, edit-post-*, edit-time-i, edit-cell-i, edit-delete-i, add-row, reset-shift, time-input, time-save, zone-opt-none/GARITA/AZUL/NARANJA/VALLADO/COMIDA/CENA/ONDA, editor-back, settings-back, settings-post-*, open-holidays, open-customize.",
+  "rca_of_issue": "N/A"
+}

@@ -18,21 +18,15 @@ import {
   getRows,
   getShiftState,
   POSTS,
-  SHIFTS,
   styleForCell,
   activeRowIndex,
   type Post,
   type ShiftId,
 } from "@/src/data/schedule";
 import { useNow } from "@/src/hooks/use-now";
-import {
-  getHolidays,
-  getMode,
-  getPost,
-  setMode as saveMode,
-  setPost as savePost,
-} from "@/src/store/prefs";
+import { getHolidays, getPost, setPost as savePost } from "@/src/store/prefs";
 import { defaultConfig, getConfig, type AppConfig } from "@/src/store/config";
+import { loadSchedule } from "@/src/store/schedule-store";
 
 function todayKey(d: Date) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(
@@ -47,25 +41,25 @@ export default function Index() {
 
   const [ready, setReady] = useState(false);
   const [post, setPostState] = useState<Post | null>(null);
-  const [mode, setModeState] = useState<string>("auto");
   const [holidays, setHolidaysState] = useState<string[]>([]);
   const [config, setConfigState] = useState<AppConfig>(defaultConfig());
+  const [, setSchedVersion] = useState(0);
 
   useFocusEffect(
     useCallback(() => {
       let alive = true;
       (async () => {
-        const [p, m, h, c] = await Promise.all([
+        const [p, h, c] = await Promise.all([
           getPost(),
-          getMode(),
           getHolidays(),
           getConfig(),
         ]);
+        await loadSchedule();
         if (!alive) return;
         setPostState(p);
-        setModeState(m);
         setHolidaysState(h);
         setConfigState(c);
+        setSchedVersion((v) => v + 1);
         setReady(true);
       })();
       return () => {
@@ -77,11 +71,6 @@ export default function Index() {
   const choosePost = async (p: Post) => {
     setPostState(p);
     await savePost(p);
-  };
-
-  const chooseMode = async (m: string) => {
-    setModeState(m);
-    await saveMode(m);
   };
 
   const clock = `${String(now.getHours()).padStart(2, "0")}:${String(
@@ -122,8 +111,7 @@ export default function Index() {
 
   const postName = config.postNames[post];
   const detected = detectShift(now, holidays);
-  const effShift: ShiftId | null =
-    mode === "auto" ? detected.shift : (mode as ShiftId);
+  const effShift: ShiftId | null = detected.shift;
   const state = effShift ? getShiftState(effShift, post, now, config.zones) : null;
   const rows = effShift ? getRows(effShift) : [];
   const activeIdx = effShift ? activeRowIndex(effShift, now) : -1;
@@ -164,51 +152,15 @@ export default function Index() {
         </View>
       </View>
 
-      {/* Selector de turno: Auto (por defecto) + manual */}
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        style={styles.chipRow}
-        contentContainerStyle={styles.chipRowContent}
-      >
-        <Pressable
-          testID="shift-auto"
-          onPress={() => chooseMode("auto")}
-          style={[styles.chip, styles.chipAuto, mode === "auto" && styles.chipSel]}
-        >
-          <Ionicons
-            name="sparkles"
-            size={15}
-            color={mode === "auto" ? "#12151B" : "#4C8DD6"}
-          />
-          <View>
-            <Text style={[styles.chipLabel, mode === "auto" && styles.chipLabelSel]}>
-              Automático
-            </Text>
-            <Text style={[styles.chipSub, mode === "auto" && styles.chipSubSel]}>
-              {detected.label}
-            </Text>
-          </View>
-        </Pressable>
-        {SHIFTS.map((s) => {
-          const sel = s.id === mode;
-          return (
-            <Pressable
-              key={s.id}
-              testID={`shift-${s.id}`}
-              onPress={() => chooseMode(s.id)}
-              style={[styles.chip, sel && styles.chipSel]}
-            >
-              <Text style={[styles.chipLabel, sel && styles.chipLabelSel]}>
-                {s.label}
-              </Text>
-              <Text style={[styles.chipSub, sel && styles.chipSubSel]}>
-                {s.sub}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </ScrollView>
+      {/* Turno detectado automáticamente (solo informativo) */}
+      <View testID="detected-bar" style={styles.detectedBar}>
+        <Ionicons
+          name={detected.isNight ? "moon" : "sunny"}
+          size={16}
+          color="#4C8DD6"
+        />
+        <Text style={styles.detectedText}>{detected.label}</Text>
+      </View>
 
       <ScrollView
         contentContainerStyle={{ padding: 16, paddingBottom: insets.bottom + 24 }}
@@ -273,7 +225,7 @@ export default function Index() {
                 {effShift ? "Turno no activo" : "Sin turno ahora"}
               </Text>
               <Text style={[styles.bigMini, { color: bigStyle.fg, marginTop: 6 }]}>
-                {mode === "auto" ? detected.label : "Selecciona el turno arriba"}
+                {detected.label}
               </Text>
             </>
           )}
@@ -367,6 +319,23 @@ const styles = StyleSheet.create({
   clock: { color: "#F2F5F9", fontSize: 26, fontWeight: "800", fontVariant: ["tabular-nums"] },
   gear: { padding: 4, marginTop: 2 },
 
+  detectedBar: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    paddingVertical: 10,
+    marginHorizontal: 16,
+    marginBottom: 4,
+    backgroundColor: "#1A1E26",
+    borderRadius: 12,
+  },
+  detectedText: {
+    color: "#C7CFDA",
+    fontSize: 15,
+    fontWeight: "700",
+    letterSpacing: 0.3,
+  },
   chipRow: { flexGrow: 0, backgroundColor: "#12151B" },
   chipRowContent: { paddingHorizontal: 16, paddingBottom: 12, gap: 8 },
   chip: {
