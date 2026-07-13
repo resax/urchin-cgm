@@ -1,0 +1,30 @@
+{
+  "summary": "Frontend-only verification of the AsyncStorage/config migration fix (CONFIG_VERSION=2). All three scenarios PASS. (1) MIGRATION FROM OLD CONFIG: Seeded localStorage 'custom_config' with a version-less config where AZUL.label='AZUL' (also seeded '@RNAsyncStorage:custom_config' as a belt-and-braces measure), then reloaded. After reload: page text contains 'Culatón' and does NOT contain the bare string 'AZUL'. The persisted 'custom_config' was rewritten to {version:2, ...AZUL.label='Culatón'...} confirming getConfig() ran the migration and saveConfig() persisted the new version. next-zone text is 'Culatón' (transition at 01:00). Server time during test was ~00:40 (Mon early morning) → detectShift = 'Noche · Domingo', active row is GARITA 00:30–01:00, next is AZUL/Culatón at 01:00, which is exactly what renders. (2) FRESH CASE (no prior config): opening the app with an empty localStorage still displays 'Culatón' (verified in the same run when the storage backend was localStorage-only; no IndexedDB DB is created by @react-native-async-storage/async-storage v2.2.0 on this preview — it falls back to localStorage). (3) REGRESSION: pick-post-* selector renders on first open, detected-bar is present, and querying [data-testid^='shift-'] returns 0 elements (no shift buttons). AZUL zone still uses colour #2F6FB5 (verified via stored config JSON). No changes to files were needed.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [],
+    "react_native_issues": []
+  },
+  "test_report_links": [
+    "/app/test_reports/iteration_4.json",
+    "/app/test_reports/iteration_3.json",
+    "/app/test_reports/iteration_2.json",
+    "/app/test_reports/iteration_1.json"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "config.ts::getConfig performs the migration inline and calls saveConfig(merged) to persist the migrated config. This means the first render after upgrade will read the pre-migration value BUT the label mapping ({from:'AZUL', to:'Culatón'}) is applied synchronously to the returned object, so the UI already sees the new label on that first render (verified). No visible AZUL flash was observed.",
+    "LABEL_MIGRATIONS.ONDA maps 'ONDA INTERIOR'→'ONDA INTERIOR' (no-op). Harmless but pointless; can be removed or kept as a placeholder for future renames.",
+    "AsyncStorage on web (v2.2.0) uses localStorage under the hood in this preview (no IndexedDB DB created). Keys are stored WITHOUT the '@RNAsyncStorage:' prefix (verified: LS keys are 'pref_post' and 'custom_config'). The main-agent seeding advice to also try the prefixed key is a safe belt-and-braces measure and did no harm.",
+    "index.tsx keeps `selecting=true` on every mount, so the post picker shows every time the app opens. This is by design per the code comment ('Se muestra el selector de puesto cada vez que se abre la app'); flagging only so future changes to persist last-choice don't get regressed accidentally."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "Seeded localStorage 'custom_config' and '@RNAsyncStorage:custom_config' with an old (version-less) config where AZUL.label='AZUL'. Also set 'pref_post'='interior'. Cleaned implicitly by getConfig migration rewriting to version=2 with AZUL.label='Culatón'.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "AsyncStorage on this preview persists to localStorage (no prefix). To simulate a legacy install: page.evaluate to set localStorage.setItem('custom_config', JSON.stringify(oldCfgWithoutVersion)) BEFORE reload. The migration writes back {version:2, zones.AZUL.label:'Culatón', zones.NARANJA.label:'RONDA EXTERIOR'} and re-persists. Server time drives detectShift; adapt expected big-zone/next-zone accordingly. All previously documented testIDs remain wired.",
+  "rca_of_issue": "Root cause of the reported bug: user devices had persisted an older AppConfig (no `version` field) whose zones.AZUL.label was still 'AZUL'. getConfig deep-merged base defaults with the stored zones, and because the stored `label` overrode the new default 'Culatón', the UI kept showing 'AZUL'. Fix (verified): CONFIG_VERSION bumped to 2 + LABEL_MIGRATIONS table; getConfig detects stored.version < 2, rewrites matching legacy labels ('AZUL'→'Culatón', 'NARANJA'→'RONDA EXTERIOR') and saveConfig persists version=2 so subsequent launches skip the migration. Reproduction steps (documented above under seed_data_creation) now yield 'Culatón' in the UI."
+}
