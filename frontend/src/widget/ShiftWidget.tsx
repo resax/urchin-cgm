@@ -5,7 +5,7 @@ import type { WidgetData } from "./compute";
 
 // Widget de pantalla de inicio: fondo del color de la zona, con el puesto,
 // la zona actual y el horario de esa zona.
-export function ShiftWidget({ bg, fg, zone, time, postLabel }: WidgetData) {
+export function ShiftWidget({ bg, fg, zone, time, postLabel, next }: WidgetData) {
   return (
     <FlexWidget
       clickAction="OPEN_APP"
@@ -38,6 +38,14 @@ export function ShiftWidget({ bg, fg, zone, time, postLabel }: WidgetData) {
         text={time}
         style={{ fontSize: 15, color: fg, marginTop: 4 }}
       />
+      {next !== "" ? (
+        <TextWidget
+          text={next}
+          style={{ fontSize: 12, color: fg, marginTop: 6 }}
+        />
+      ) : (
+        <TextWidget text="" style={{ fontSize: 1, color: fg }} />
+      )}
     </FlexWidget>
   );
 }

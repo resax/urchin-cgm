@@ -11,7 +11,7 @@ const K_CONFIG = "custom_config";
 
 // Sube esta versión cuando cambie un nombre/color por defecto que deba
 // propagarse a móviles que ya tenían configuración guardada.
-const CONFIG_VERSION = 3;
+const CONFIG_VERSION = 4;
 
 // Migra una config guardada antigua a los valores por defecto actuales,
 // respetando los cambios propios del usuario.
@@ -20,13 +20,14 @@ function migrateZones(
 ): Record<string, ZoneStyle> {
   const z = { ...zones };
   const bg = (k: string) => (z[k]?.bg ?? "").toLowerCase();
+  const label = (k: string) => (z[k]?.label ?? "").toLowerCase();
 
   // AZUL -> CULATON (nombres viejos "AZUL" o "Culatón")
-  if (z.AZUL && ["azul", "culatón", "culaton"].includes(z.AZUL.label.toLowerCase())) {
+  if (z.AZUL && ["azul", "culatón", "culaton"].includes(label("AZUL"))) {
     z.AZUL = { ...z.AZUL, label: "CULATON" };
   }
   // NARANJA -> RONDA EXTERIOR
-  if (z.NARANJA && z.NARANJA.label.toUpperCase() === "NARANJA") {
+  if (z.NARANJA && label("NARANJA") === "naranja") {
     z.NARANJA = { ...z.NARANJA, label: "RONDA EXTERIOR" };
   }
   // COMIDA -> rosa (si tenía el negro por defecto)
@@ -36,6 +37,20 @@ function migrateZones(
   // CENA -> rosa (si tenía negro o verde por defecto)
   if (z.CENA && ["#141414", "#27ae60", "#000000"].includes(bg("CENA"))) {
     z.CENA = { ...z.CENA, bg: "#EC407A", fg: "#FFFFFF" };
+  }
+  // GARITA -> verde (si tenía el rojo por defecto)
+  if (z.GARITA && ["#ef5c4e"].includes(bg("GARITA"))) {
+    z.GARITA = { ...z.GARITA, bg: "#27AE60", fg: "#FFFFFF" };
+  }
+  // ONDA INTERIOR -> "RONDA INTERIOR" amarilla
+  if (z.ONDA) {
+    const upd = { ...z.ONDA };
+    if (label("ONDA") === "onda interior") upd.label = "RONDA INTERIOR";
+    if (["#16a085"].includes(bg("ONDA"))) {
+      upd.bg = "#F1C40F";
+      upd.fg = "#1A1A1A";
+    }
+    z.ONDA = upd;
   }
   return z;
 }

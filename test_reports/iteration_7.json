@@ -1,0 +1,23 @@
+{
+  "summary": "Frontend-only test of Rondas app changes (CONFIG_VERSION=4). Verified: (1) FRESH config renders GARITA GREEN (#27AE60=rgb(39,174,96)) in the cuadrante after clearing localStorage and choosing a post. Detected bar shows 'Noche · Domingo' as expected in madrugada. Row 23:00 in noche_dom/interior shows GARITA green. (2) In /editor with edit-shift-noche_lj + edit-post-interior, row 00:30 renders 'RONDA INTERIOR' with yellow background #F1C40F=rgb(241,196,15). (3) MIGRATION v3->v4: seeded localStorage['custom_config'] with version:3, GARITA.bg='#EF5C4E', ONDA={bg:'#16A085', label:'ONDA INTERIOR'}. After reload+focus the stored config is rewritten to version:4, GARITA.bg='#27AE60', ONDA.bg='#F1C40F', ONDA.label='RONDA INTERIOR'. GARITA renders green in the cuadrante after migration. (4) Regression: picker shows pick-post-{exterior|ampliacion|interior}; detected-bar present; no shift buttons in main view; author-credit testID present in Ajustes; navigation to /customize, /editor, /transfer, /holidays works with no red screens. /transfer 'Generar código' produces a valid 'VIGIA1:...' string (~7147 chars) and the import textarea (placeholder 'Pega aquí el código que empieza por VIGIA1:') accepts it. (5) /customize previews all correct — GARITA green, CULATON blue, RONDA EXTERIOR orange, VALLADO gray, COMIDA pink, CENA pink, RONDA INTERIOR yellow. No deprecated Expo packages (expo-av, expo-barcode-scanner, expo-background-fetch) detected in package.json. No React Native/Expo issues found.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [],
+    "react_native_issues": []
+  },
+  "test_report_links": ["/tmp/customize_bottom.png", "/tmp/t1_fresh.png"],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "Widget de Android 'a continuación' (next) y app name 'Rondas' no son testeables en web — según indica el propio main agent — quedan fuera de este pase.",
+    "config.ts: migración correcta, comprueba bg case-insensitive (toLowerCase()). Sin observaciones."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "Sembrado temporal en localStorage.custom_config con version:3 para probar migración; después la app lo reescribe a version:4.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "AsyncStorage web = localStorage sin prefijo, clave 'custom_config'. Servidor está en madrugada => detectShift => noche_dom. Para ver RONDA INTERIOR amarilla en cuadrante principal fuera de fin de semana/domingo se necesitaría forzar viernes/lun-jue; alternativa validada: comprobar en /editor con edit-shift-noche_lj + edit-post-interior fila 00:30. Export string prefix estable: 'VIGIA1:'.",
+  "rca_of_issue": "No aplica — todos los criterios se cumplen."
+}

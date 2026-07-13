@@ -12,6 +12,7 @@ export type WidgetData = {
   zone: string;
   time: string;
   postLabel: string;
+  next: string;
 };
 
 export async function computeWidgetData(): Promise<WidgetData> {
@@ -30,6 +31,7 @@ export async function computeWidgetData(): Promise<WidgetData> {
       zone: "Elige puesto",
       time: "Abre la app",
       postLabel: "Mi Puesto",
+      next: "",
     };
   }
 
@@ -46,6 +48,7 @@ export async function computeWidgetData(): Promise<WidgetData> {
       zone: "Sin turno",
       time: detected.label,
       postLabel,
+      next: "",
     };
   }
 
@@ -57,8 +60,13 @@ export async function computeWidgetData(): Promise<WidgetData> {
       zone: "Turno no activo",
       time: detected.label,
       postLabel,
+      next: "",
     };
   }
+
+  const next = state.next
+    ? `Luego: ${state.next.style.label} · ${state.next.at}`
+    : "Fin del turno";
 
   return {
     bg: state.active.style.bg,
@@ -66,5 +74,6 @@ export async function computeWidgetData(): Promise<WidgetData> {
     zone: state.active.style.label,
     time: `${state.active.from} - ${state.active.to}`,
     postLabel,
+    next,
   };
 }

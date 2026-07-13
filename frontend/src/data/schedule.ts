@@ -169,13 +169,13 @@ export type ZoneStyle = { bg: string; fg: string; label: string };
 // Zonas por defecto. NARANJA y AMARILLA quedan unificadas como "Ronda exterior"
 // (la clave AMARILLA se normaliza a NARANJA en baseKey).
 export const DEFAULT_ZONES: Record<string, ZoneStyle> = {
-  GARITA: { bg: "#EF5C4E", fg: "#FFFFFF", label: "GARITA" },
+  GARITA: { bg: "#27AE60", fg: "#FFFFFF", label: "GARITA" },
   AZUL: { bg: "#2F6FB5", fg: "#FFFFFF", label: "CULATON" },
   NARANJA: { bg: "#E67E22", fg: "#FFFFFF", label: "RONDA EXTERIOR" },
   VALLADO: { bg: "#7F8C8D", fg: "#FFFFFF", label: "VALLADO" },
   COMIDA: { bg: "#EC407A", fg: "#FFFFFF", label: "COMIDA" },
   CENA: { bg: "#EC407A", fg: "#FFFFFF", label: "CENA" },
-  ONDA: { bg: "#16A085", fg: "#FFFFFF", label: "ONDA INTERIOR" },
+  ONDA: { bg: "#F1C40F", fg: "#1A1A1A", label: "RONDA INTERIOR" },
 };
 
 // Orden y nombres largos para la pantalla de personalización.
