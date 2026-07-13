@@ -133,11 +133,19 @@ export default function Settings() {
         <View style={styles.infoCard}>
           <Ionicons name="information-circle" size={22} color="#4C8DD6" />
           <Text style={styles.infoText}>
-            El widget de escritorio de Android estará disponible cuando instales
-            la app (botón de publicar). Por ahora, esta pantalla funciona como
-            tu widget: muéstrala y verás siempre tu zona y horario actuales.
+            El widget de Android ya está preparado. Solo funcionará después de
+            instalar la app generando la APK (botón de publicar); NO aparece en
+            la vista previa ni en Expo Go.{"\n\n"}
+            Para añadirlo: mantén pulsado un hueco vacío de la pantalla de inicio
+            → "Widgets" → busca "Mi Puesto" y arrástralo. Mostrará el color, la
+            zona y el horario según tu puesto, y se actualiza solo (cada ~30 min
+            y al abrir la app).
           </Text>
         </View>
+
+        <Text testID="author-credit" style={styles.credit}>
+          Autor de la App: Carlos Alonso Banegas
+        </Text>
       </ScrollView>
     </View>
   );
@@ -182,4 +190,11 @@ const styles = StyleSheet.create({
     borderColor: "#22303F",
   },
   infoText: { color: "#AEB8C6", fontSize: 13, lineHeight: 19, flex: 1 },
+  credit: {
+    color: "#5A6472",
+    fontSize: 12,
+    fontWeight: "500",
+    textAlign: "center",
+    marginTop: 28,
+  },
 });

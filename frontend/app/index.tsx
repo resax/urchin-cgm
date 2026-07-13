@@ -27,6 +27,7 @@ import { useNow } from "@/src/hooks/use-now";
 import { getHolidays, getPost, setPost as savePost } from "@/src/store/prefs";
 import { defaultConfig, getConfig, type AppConfig } from "@/src/store/config";
 import { loadSchedule } from "@/src/store/schedule-store";
+import { updateWidget } from "@/src/widget/update";
 
 function todayKey(d: Date) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(
@@ -63,6 +64,7 @@ export default function Index() {
         setConfigState(c);
         setSchedVersion((v) => v + 1);
         setReady(true);
+        updateWidget();
       })();
       return () => {
         alive = false;
