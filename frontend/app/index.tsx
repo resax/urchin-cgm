@@ -44,6 +44,8 @@ export default function Index() {
   const [holidays, setHolidaysState] = useState<string[]>([]);
   const [config, setConfigState] = useState<AppConfig>(defaultConfig());
   const [, setSchedVersion] = useState(0);
+  // Se muestra el selector de puesto cada vez que se abre la app.
+  const [selecting, setSelecting] = useState(true);
 
   useFocusEffect(
     useCallback(() => {
@@ -71,36 +73,50 @@ export default function Index() {
   const choosePost = async (p: Post) => {
     setPostState(p);
     await savePost(p);
+    setSelecting(false);
   };
 
   const clock = `${String(now.getHours()).padStart(2, "0")}:${String(
     now.getMinutes(),
   ).padStart(2, "0")}`;
 
-  // ---- Selector de puesto (primera vez) ----
-  if (ready && !post) {
+  // ---- Selector de puesto (al abrir la app y al pulsar el puesto) ----
+  if (ready && selecting) {
     return (
       <View style={[styles.picker, { paddingTop: insets.top + 40 }]}>
         <StatusBar style="light" />
         <Ionicons name="shield-checkmark" size={54} color="#4C8DD6" />
-        <Text style={styles.pickerTitle}>Elige tu puesto</Text>
+        <Text style={styles.pickerTitle}>¿Qué puesto vas a hacer?</Text>
         <Text style={styles.pickerSub}>
-          Este móvil quedará configurado con este puesto. Podrás cambiarlo en
-          Ajustes.
+          Toca tu puesto para ver dónde tienes que estar en cada momento.
         </Text>
         <View style={styles.pickerList}>
-          {POSTS.map((p) => (
-            <Pressable
-              key={p.id}
-              testID={`pick-post-${p.id}`}
-              style={styles.pickerBtn}
-              onPress={() => choosePost(p.id)}
-            >
-              <Text style={styles.pickerBtnText}>{config.postNames[p.id]}</Text>
-              <Ionicons name="chevron-forward" size={22} color="#8A93A2" />
-            </Pressable>
-          ))}
+          {POSTS.map((p) => {
+            const isCurrent = p.id === post;
+            return (
+              <Pressable
+                key={p.id}
+                testID={`pick-post-${p.id}`}
+                style={[styles.pickerBtn, isCurrent && styles.pickerBtnCurrent]}
+                onPress={() => choosePost(p.id)}
+              >
+                <Text style={styles.pickerBtnText}>
+                  {config.postNames[p.id]}
+                </Text>
+                {isCurrent ? (
+                  <Ionicons name="checkmark-circle" size={24} color="#4C8DD6" />
+                ) : (
+                  <Ionicons name="chevron-forward" size={22} color="#8A93A2" />
+                )}
+              </Pressable>
+            );
+          })}
         </View>
+        {post && (
+          <Text style={styles.pickerHint}>
+            Último puesto: {config.postNames[post]}
+          </Text>
+        )}
       </View>
     );
   }
@@ -130,7 +146,7 @@ export default function Index() {
           <Text style={styles.hTitle}>Mi Puesto</Text>
           <Pressable
             testID="header-change-post"
-            onPress={() => router.push("/settings")}
+            onPress={() => setSelecting(true)}
             style={styles.postChip}
           >
             <Ionicons name="person" size={13} color="#B9C2D0" />
@@ -480,4 +496,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
   },
   pickerBtnText: { color: "#F2F5F9", fontSize: 18, fontWeight: "700" },
+  pickerBtnCurrent: { borderWidth: 2, borderColor: "#4C8DD6" },
+  pickerHint: {
+    color: "#8A93A2",
+    fontSize: 13,
+    fontWeight: "600",
+    marginTop: 20,
+    textAlign: "center",
+  },
 });
