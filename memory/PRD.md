@@ -51,6 +51,16 @@ COMIDA/CENA negro, ONDA INTERIOR verde, sin ronda gris oscuro.
       guardado automático en local (config store) + botón Restablecer. Config aplicada en
       toda la app vía parámetro `zones` en los helpers.
 
+## Implementado (2026-07, cont.)
+- [x] Editor de horarios del cuadrante (/editor): editar zona/hora por tramo, añadir/borrar
+      filas, restablecer turno. Guardado en local (custom_schedule) aplicado con setSchedule.
+- [x] Eliminados los botones de turno de la principal: ahora SIEMPRE detección automática
+      (barra informativa detected-bar). Selector de puesto se muestra al abrir la app.
+- [x] Renombrados/colores: AZUL -> "CULATON" (mayúsculas, azul); CENA y COMIDA -> rosa.
+      Migración automática de config por versión (CONFIG_VERSION=3) para móviles con config antigua.
+- [x] Exportar/Importar configuración (/transfer): código base64 VIGIA1: con zonas, nombres,
+      horarios y festivos; botones Copiar/Compartir e importar pegando el código.
+
 ## Backlog priorizado
 - P0: Widget REAL en pantalla de inicio de Android (requiere build nativo / config plugin).
 - P1: Auto-detección opcional del turno según día de la semana + festivos.
