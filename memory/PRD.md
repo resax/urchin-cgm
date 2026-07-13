@@ -44,6 +44,12 @@ COMIDA/CENA negro, ONDA INTERIOR verde, sin ronda gris oscuro.
       Fri→noche_vie, Sat/festivo→noche_sab, Sun→noche_dom, L-J→noche_lj, día finde/festivo→dia_finde.
       Entre semana de día = "Sin turno". El usuario solo elige su puesto; los turnos manuales
       siguen disponibles como override.
+- [x] Zonas NARANJA y AMARILLA unificadas en "RONDA EXTERIOR" (naranja) — AMARILLA se
+      normaliza a NARANJA en baseKey. CENA ahora verde.
+- [x] Pantalla de Personalización (/customize) desde Ajustes: renombrar los 3 puestos,
+      renombrar y recolorear cada zona (paleta de 10 colores, texto legible automático),
+      guardado automático en local (config store) + botón Restablecer. Config aplicada en
+      toda la app vía parámetro `zones` en los helpers.
 
 ## Backlog priorizado
 - P0: Widget REAL en pantalla de inicio de Android (requiere build nativo / config plugin).
