@@ -210,10 +210,9 @@ function baseKey(cell: string): string | null {
   return k === "AMARILLA" ? "NARANJA" : k;
 }
 
-// Etiqueta A / B si la hay
-function tagOf(cell: string): string | null {
-  const m = cell.match(/\(([AB])\)/);
-  return m ? m[1] : null;
+// (A)/(B) eliminados a petición del usuario: no se muestra ninguna etiqueta.
+function tagOf(_cell: string): string | null {
+  return null;
 }
 
 function colFor(post: Post): 1 | 2 | 3 {
